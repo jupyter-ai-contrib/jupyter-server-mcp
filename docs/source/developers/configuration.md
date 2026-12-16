@@ -20,3 +20,28 @@ cross-origin requests from a web page.
 The server always accepts the loopback hosts (`127.0.0.1`, `localhost` and
 `::1`) and the address in `host`. It rejects a foreign `Origin` with
 `403 Forbidden` and a foreign `Host` with `421 Misdirected Request`.
+
+### Use the server behind a proxy
+
+If clients reach the MCP server through a reverse proxy or another host name,
+add that name to the allowed values:
+
+```python
+# jupyter_server_config.py
+c.MCPServer.allowed_hosts = ["proxy.example"]
+c.MCPServer.allowed_origins = ["https://proxy.example"]
+```
+
+The table shows the response to an MCP `initialize` request with each
+configuration.
+
+| Configuration | Local request | Foreign `Host` | Foreign `Origin` | `Host: proxy.example` | `Origin: https://proxy.example` |
+|---|---|---|---|---|---|
+| Default | 200 | 421 | 403 | 421 | 403 |
+| Proxy example above | 200 | 421 | 403 | 200 | 200 |
+| `host_origin_protection = "auto"` on `localhost` | 200 | 421 | 403 | 421 | 403 |
+| `host_origin_protection = False` | 200 | 200 | 200 | 200 | 200 |
+
+Do not set `host_origin_protection = False` unless something else, such as a
+proxy, checks these headers. Without the checks, a web page that you open in
+your browser can send requests to the MCP server.
