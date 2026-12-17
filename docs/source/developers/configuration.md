@@ -8,8 +8,9 @@ check when a tool or the server itself is missing.
 ## Choose which requests to accept
 
 The MCP server runs on its own port, outside the token authentication of the
-Jupyter server. To keep websites from reaching it through your browser, it
-checks where each request comes from and only accepts local ones by default.
+Jupyter server, so any program that can reach the port can use every tool. To
+keep websites from reaching it through your browser, it checks where each
+request comes from and only accepts local ones by default.
 
 You can change this with the `c.MCPServer` options in your Jupyter
 configuration:
@@ -38,6 +39,10 @@ Until you do, the server answers with a 421 error for an unknown host, and a
 :::{warning}
 Do not turn the checks off to get past these errors. Any website open in your
 browser could then send requests to the MCP server.
+
+he MCP server does not authenticate requests, so anyone who can reach the
+proxy can use every tool, including the ones that run code. Make sure that the
+proxy authenticates requests before it forwards them.
 :::
 
 ## Troubleshooting
@@ -65,5 +70,5 @@ Failed to start MCP server: Cannot start MCP server on localhost:3001: Address a
 
 Set another port with `c.MCPExtensionApp.mcp_port`, or set it to `0` to get a
 free one each time. With `0`, connect your agent
-[through the proxy](https://jupyter-ai.readthedocs.io/en/latest/users/terminal-agents/connect.html#several-jupyter-servers),
+[through `jupyter-server-mcp-proxy`](https://jupyter-ai.readthedocs.io/en/latest/users/terminal-agents/connect.html#several-jupyter-servers),
 which finds the port for you.
