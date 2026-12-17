@@ -40,7 +40,7 @@ Until you do, the server answers with a 421 error for an unknown host, and a
 Do not turn the checks off to get past these errors. Any website open in your
 browser could then send requests to the MCP server.
 
-he MCP server does not authenticate requests, so anyone who can reach the
+The MCP server does not authenticate requests, so anyone who can reach the
 proxy can use every tool, including the ones that run code. Make sure that the
 proxy authenticates requests before it forwards them.
 :::
