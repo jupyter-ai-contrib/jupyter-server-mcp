@@ -1,6 +1,6 @@
 # Configuration
 
-The [README](https://github.com/jupyter-ai-contrib/jupyter-server-mcp#readme)
+The [README](https://github.com/jupyter-ai-contrib/jupyter-server-mcp#configuration-examples)
 covers the main settings, such as the port and the tools to load. This page
 covers the ones that control which requests the MCP server accepts, and what to
 check when a tool or the server itself is missing.
@@ -65,5 +65,5 @@ Failed to start MCP server: Cannot start MCP server on localhost:3001: Address a
 
 Set another port with `c.MCPExtensionApp.mcp_port`, or set it to `0` to get a
 free one each time. With `0`, connect your agent
-[through the proxy](https://jupyter-ai.readthedocs.io/en/latest/users/terminal-agents/connect.html),
+[through the proxy](https://jupyter-ai.readthedocs.io/en/latest/users/terminal-agents/connect.html#several-jupyter-servers),
 which finds the port for you.
