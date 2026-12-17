@@ -2,7 +2,8 @@
 
 The [README](https://github.com/jupyter-ai-contrib/jupyter-server-mcp#readme)
 covers the main settings, such as the port and the tools to load. This page
-covers the ones that control which requests the MCP server accepts.
+covers the ones that control which requests the MCP server accepts, and what to
+check when a tool or the server itself is missing.
 
 ## Choose which requests to accept
 
@@ -38,3 +39,31 @@ Until you do, the server answers with a 421 error for an unknown host, and a
 Do not turn the checks off to get past these errors. Any website open in your
 browser could then send requests to the MCP server.
 :::
+
+## Troubleshooting
+
+The Jupyter server keeps running when a tool or the MCP server fails to start,
+so the log is the place to look.
+
+### A tool is missing
+
+If a tool cannot be imported, the MCP server skips it and loads the others.
+The log shows which one failed and why:
+
+```text
+Failed to register tool 'mytools:missing' from configuration: Function 'missing' not found in module 'mytools'
+```
+
+### The MCP server did not start
+
+If another process is already using the port, the Jupyter server starts
+without the MCP server:
+
+```text
+Failed to start MCP server: Cannot start MCP server on localhost:3001: Address already in use.
+```
+
+Set another port with `c.MCPExtensionApp.mcp_port`, or set it to `0` to get a
+free one each time. With `0`, connect your agent
+[through the proxy](https://jupyter-ai.readthedocs.io/en/latest/users/terminal-agents/connect.html),
+which finds the port for you.
