@@ -2,7 +2,8 @@
 
 The MCP server listens on its own port, outside the token and XSRF checks of
 Jupyter Server. The `MCPServer` options on this page control which requests it
-accepts.
+accepts. The second half of the page describes what the extension does when a
+tool is not available at startup.
 
 ## Host and Origin checks
 
@@ -45,3 +46,30 @@ configuration.
 Do not set `host_origin_protection = False` unless something else, such as a
 proxy, checks these headers. Without the checks, a web page that you open in
 your browser can send requests to the MCP server.
+
+## Startup
+
+When Jupyter Server starts, the extension adds the middleware and tools in this
+order:
+
+1. Middleware from entry points.
+2. Middleware from `c.MCPExtensionApp.mcp_middleware`.
+3. Tools from entry points.
+4. Tools from `c.MCPExtensionApp.mcp_tools`.
+
+### A tool does not load
+
+If the extension cannot import a tool, it logs an error and continues with the
+other tools. For example, with this configuration:
+
+```python
+c.MCPExtensionApp.mcp_tools = ["mytools:hello", "mytools:missing"]
+```
+
+the MCP server starts with only `hello`, and the log shows:
+
+```text
+Failed to register tool 'mytools:missing' from configuration: Function 'missing' not found in module 'mytools': module 'mytools' has no attribute 'missing'
+```
+
+Middleware that does not load is also logged and skipped.
