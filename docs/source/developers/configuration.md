@@ -3,7 +3,7 @@
 The MCP server listens on its own port, outside the token and XSRF checks of
 Jupyter Server. The `MCPServer` options on this page control which requests it
 accepts. The second half of the page describes what the extension does when a
-tool is not available at startup.
+tool or the port is not available at startup.
 
 ## Host and Origin checks
 
@@ -73,3 +73,21 @@ Failed to register tool 'mytools:missing' from configuration: Function 'missing'
 ```
 
 Middleware that does not load is also logged and skipped.
+
+### The port is in use
+
+If another process uses the MCP port, the MCP server does not start. Jupyter
+Server continues to run without it, and the log shows:
+
+```text
+Failed to start MCP server: Cannot start MCP server on localhost:3001: Address already in use.
+```
+
+To run more than one Jupyter Server, give each one a different
+`c.MCPExtensionApp.mcp_port`. You can also set it to `0`. Then the operating
+system picks a free port, and the extension writes a `jpserver-mcp-<pid>.json`
+file in the Jupyter runtime directory. The stdio proxy reads this file to find
+the server, so MCP clients can use the proxy instead of a fixed URL.
+
+The MCP server must start within 10 seconds. If it does not, the extension logs
+the error and Jupyter Server continues to run without it.
