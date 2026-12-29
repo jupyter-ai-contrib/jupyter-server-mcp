@@ -70,8 +70,21 @@ def list_running_mcp_servers(
         except json.JSONDecodeError:
             continue
 
+        if not isinstance(info, dict):
+            # Valid JSON, but not an info object (e.g. a truncated or
+            # hand-edited file). Skip it like malformed JSON instead of
+            # crashing discovery for every other server.
+            continue
+
         pid = info.get("pid")
-        if not isinstance(pid, int) or not check_pid(pid):
+        # bool is an int subclass, and check_pid accepts 0 / negative pids
+        # (they address process groups), so require a positive pid here.
+        if (
+            isinstance(pid, bool)
+            or not isinstance(pid, int)
+            or pid <= 0
+            or not check_pid(pid)
+        ):
             with contextlib.suppress(OSError):
                 entry.unlink()
             continue

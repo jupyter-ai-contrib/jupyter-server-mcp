@@ -105,6 +105,22 @@ def test_list_running_mcp_servers_skips_invalid_json(tmp_path, monkeypatch):
     assert bad.exists()
 
 
+@pytest.mark.parametrize("payload", [[], "hello", 42, None, True])
+def test_list_running_mcp_servers_skips_non_object_json(tmp_path, monkeypatch, payload):
+    """Valid JSON that is not an object should be skipped, not crash discovery."""
+    monkeypatch.setattr(runtime, "check_pid", lambda _pid: True)
+    _write_info(tmp_path, 7)
+    # Sorts before the valid file, so a crash here would hide that server too.
+    bad = tmp_path / "jpserver-mcp-1.json"
+    bad.write_text(json.dumps(payload))
+
+    servers = list(runtime.list_running_mcp_servers(tmp_path))
+
+    assert [s["pid"] for s in servers] == [7]
+    # Like malformed JSON, the file stays so a later rewrite can succeed.
+    assert bad.exists()
+
+
 @pytest.mark.parametrize(
     "payload",
     [
@@ -112,12 +128,15 @@ def test_list_running_mcp_servers_skips_invalid_json(tmp_path, monkeypatch):
         {"pid": "nope"},
         {"pid": None},
         {"pid": 1.5},
+        {"pid": True},
+        {"pid": 0},
+        {"pid": -1},
     ],
 )
 def test_list_running_mcp_servers_rejects_missing_or_non_int_pid(
     tmp_path, monkeypatch, payload
 ):
-    """Only entries with integer pids should be accepted."""
+    """Only entries with positive integer pids should be accepted."""
     monkeypatch.setattr(runtime, "check_pid", lambda _pid: True)
     path = runtime.info_file_path(tmp_path, 1)
     runtime.write_info_file(path, payload)
