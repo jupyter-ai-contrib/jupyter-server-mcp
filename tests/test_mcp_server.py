@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 import uvicorn
+from fastmcp import Client
 from fastmcp.server.middleware import Middleware
 
 from jupyter_server_mcp.mcp_server import (
@@ -434,6 +435,23 @@ class TestMCPServerDirect:
 
 class TestMCPServerIntegration:
     """Integration tests for MCP server."""
+
+    @pytest.mark.integration
+    @pytest.mark.asyncio
+    async def test_client_can_list_and_call_custom_tools(self):
+        """MCP clients see the registered names and descriptions."""
+        server = MCPServer()
+        server.register_tool(simple_function, name="add", description="Add integers.")
+        server.register_tools({"greet": async_function})
+
+        async with Client(server.mcp) as client:
+            tools = await client.list_tools()
+            assert {tool.name: tool.description for tool in tools} == {
+                "add": "Add integers.",
+                "greet": "Async greeting function.",
+            }
+            result = await client.call_tool("add", {"x": 2, "y": 3})
+            assert result.data == 5
 
     @pytest.mark.integration
     def test_server_with_multiple_tools(self):

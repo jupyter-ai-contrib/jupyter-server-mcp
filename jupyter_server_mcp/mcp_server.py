@@ -356,7 +356,7 @@ class MCPServer(LoggingConfigurable):
         registered_func = _wrap_with_json_conversion(func)
         self.log.debug(f"Applied JSON argument auto-conversion wrapper to {tool_name}")
 
-        self.mcp.tool(registered_func)
+        self.mcp.tool(registered_func, name=tool_name, description=tool_description)
 
         # Keep track for listing
         self._registered_tools[tool_name] = {
