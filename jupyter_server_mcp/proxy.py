@@ -37,7 +37,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         prog="python -m jupyter_server_mcp.proxy",
         description=(
             "Bridge stdio MCP traffic to a running Jupyter MCP server. "
-            "Auto-discovers the server by reading jpserver-mcp-*.json files "
+            "Auto-discovers the server by reading jupyter-mcp-*.json files "
             "in the Jupyter runtime directory."
         ),
     )
