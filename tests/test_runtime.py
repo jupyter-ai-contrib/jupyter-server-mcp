@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
+from jupyter_server.serverapp import list_running_servers
 
 from jupyter_server_mcp import runtime
 
@@ -28,16 +30,31 @@ def _write_info(runtime_dir: Path, pid: int, overrides: dict | None = None) -> P
 
 
 def test_info_file_path_format(tmp_path):
-    """Info files should follow the jpserver-mcp-<pid>.json pattern."""
+    """Info files should follow the jupyter-mcp-<pid>.json pattern."""
     path = runtime.info_file_path(tmp_path, 4242)
 
     assert path.parent == tmp_path
-    assert path.name == "jpserver-mcp-4242.json"
+    assert path.name == "jupyter-mcp-4242.json"
+
+
+def test_info_file_is_not_listed_as_jupyter_server(tmp_path):
+    """``jupyter_server`` must not mistake an MCP info file for a server."""
+    _write_info(tmp_path, os.getpid())
+
+    assert list(list_running_servers(str(tmp_path))) == []
+
+
+def test_list_running_mcp_servers_reads_legacy_file_name(tmp_path, monkeypatch):
+    """Servers started by older versions should still be discovered."""
+    monkeypatch.setattr(runtime, "check_pid", lambda _pid: True)
+    runtime.write_info_file(tmp_path / "jpserver-mcp-5.json", {"pid": 5})
+
+    assert [s["pid"] for s in runtime.list_running_mcp_servers(tmp_path)] == [5]
 
 
 def test_write_info_file_creates_parent_and_is_readable(tmp_path):
     """Writing should create parents, round-trip JSON, and not leave temp files."""
-    path = tmp_path / "nested" / "jpserver-mcp-1.json"
+    path = tmp_path / "nested" / "jupyter-mcp-1.json"
     payload = {"pid": 1, "port": 3001, "url": "http://localhost:3001/mcp"}
 
     runtime.write_info_file(path, payload)
@@ -66,7 +83,7 @@ def test_list_running_mcp_servers_empty_or_missing_dir(tmp_path, exists):
 
 
 def test_list_running_mcp_servers_ignores_unrelated_files(tmp_path, monkeypatch):
-    """Only ``jpserver-mcp-*.json`` files should be considered."""
+    """Only MCP info files should be considered."""
     monkeypatch.setattr(runtime, "check_pid", lambda _pid: True)
     _write_info(tmp_path, 1)
     (tmp_path / "jpserver-42.json").write_text(json.dumps({"pid": 42}))
@@ -95,7 +112,7 @@ def test_list_running_mcp_servers_skips_invalid_json(tmp_path, monkeypatch):
     """Malformed files should be skipped without crashing the iterator."""
     monkeypatch.setattr(runtime, "check_pid", lambda _pid: True)
     _write_info(tmp_path, 7)
-    bad = tmp_path / "jpserver-mcp-99.json"
+    bad = tmp_path / "jupyter-mcp-99.json"
     bad.write_text("not json")
 
     servers = list(runtime.list_running_mcp_servers(tmp_path))

@@ -2,8 +2,10 @@
 
 The MCP extension writes a JSON file to Jupyter's runtime directory when it
 starts, so that the stdio proxy can find running MCP servers without the user
-having to hard-code a port. The file is named ``jpserver-mcp-<pid>.json`` and
-uses the same directory as ``list_running_servers`` for consistency.
+having to hard-code a port. The file is named ``jupyter-mcp-<pid>.json`` and
+uses the same directory as ``list_running_servers`` for consistency. The name
+must not match ``jpserver-*.json``, which ``list_running_servers`` treats as a
+Jupyter Server info file.
 """
 
 from __future__ import annotations
@@ -18,7 +20,10 @@ from typing import Any
 from jupyter_core.paths import jupyter_runtime_dir
 from jupyter_server.utils import check_pid
 
-INFO_FILE_PREFIX = "jpserver-mcp-"
+INFO_FILE_PREFIX = "jupyter-mcp-"
+# Written by 0.4.x and earlier. Still read so that the proxy finds servers
+# started by those versions.
+LEGACY_INFO_FILE_PREFIX = "jpserver-mcp-"
 INFO_FILE_SUFFIX = ".json"
 
 
@@ -57,7 +62,8 @@ def list_running_mcp_servers(
 
     for entry in sorted(directory.iterdir()):
         name = entry.name
-        if not (name.startswith(INFO_FILE_PREFIX) and name.endswith(INFO_FILE_SUFFIX)):
+        prefixes = (INFO_FILE_PREFIX, LEGACY_INFO_FILE_PREFIX)
+        if not (name.startswith(prefixes) and name.endswith(INFO_FILE_SUFFIX)):
             continue
 
         try:
